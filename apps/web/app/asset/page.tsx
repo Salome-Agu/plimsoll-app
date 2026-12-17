@@ -110,7 +110,7 @@ function AssetDetail() {
 
 function AssetContent({ query }: { query: ReturnType<typeof assetFromSearch> }) {
   const sac = query.ok ? query.sac : "";
-  const [asset, setAsset] = useState<AssetView | null | undefined>(undefined);
+  const [assetState, setAsset] = useState<AssetView | null | undefined>(undefined);
   const [names, setNames] = useState<ReadonlyMap<string, string>>(new Map());
   const [intervalValue, setIntervalValue] = useRefreshIntervalSetting();
   const cancelRef = useRef<(() => void) | null>(null);
@@ -128,7 +128,7 @@ function AssetContent({ query }: { query: ReturnType<typeof assetFromSearch> }) 
       const source = await connectWallet();
       const xdr = await contracts.prepareDisputeReport(
         source,
-        disputeReport.sac ?? asset?.sac ?? sac,
+        disputeReport.sac ?? assetState?.sac ?? sac,
         disputeReport.asOf,
       );
       const signed = await signXdr(xdr, source);
@@ -205,6 +205,12 @@ function AssetContent({ query }: { query: ReturnType<typeof assetFromSearch> }) 
         )
       : null;
 
+  // Watcher wallet stub (feature incomplete in this branch).
+  const watcher: string | null = null;
+  const connectWatcher = () => {};
+  const connecting = false;
+  const walletStatus: string | null = null;
+
   // Reports this browser has signed for the asset but not yet seen confirmed.
   useEffect(() => {
     if (!sac) return;
@@ -215,9 +221,9 @@ function AssetContent({ query }: { query: ReturnType<typeof assetFromSearch> }) 
 
   // A pending report that the loaded data already contains is confirmed.
   useEffect(() => {
-    if (!asset || pending.length === 0) return;
-    removePending(confirmedIn(pending, asset));
-  }, [asset, pending]);
+    if (!assetState || pending.length === 0) return;
+    removePending(confirmedIn(pending, assetState));
+  }, [assetState, pending]);
 
 
   // While something is pending, listen for the indexer's event and swap the
@@ -349,27 +355,24 @@ function AssetContent({ query }: { query: ReturnType<typeof assetFromSearch> }) 
           <div className="row">
             <StatusPill status={status} />
             {c ? <TierPill tier={c.tier} /> : null}
+            <Link
+              href={`/share/?sac=${encodeURIComponent(asset.sac)}`}
+              className="button secondary"
+              style={{ padding: "6px 12px", fontSize: "0.85rem" }}
+            >
+              Share ↗
+            </Link>
+            <button
+              type="button"
+              className="secondary"
+              onClick={refresh}
+              disabled={refreshing}
+              aria-label={`Refresh ${asset.code}`}
+              style={{ padding: "3px 10px", fontSize: "0.82rem" }}
+            >
+              {refreshing ? "Refreshing…" : "Refresh"}
+            </button>
           </div>
-        <div className="row">
-          <StatusPill status={status} />
-          {c ? <TierPill tier={c.tier} /> : null}
-          <Link
-            href={`/share/?sac=${encodeURIComponent(asset.sac)}`}
-            className="button secondary"
-            style={{ padding: "6px 12px", fontSize: "0.85rem" }}
-          >
-            Share ↗
-          </Link>
-          <button
-            type="button"
-            className="secondary"
-            onClick={refresh}
-            disabled={refreshing}
-            aria-label={`Refresh ${asset.code}`}
-            style={{ padding: "3px 10px", fontSize: "0.82rem" }}
-          >
-            {refreshing ? "Refreshing…" : "Refresh"}
-          </button>
         </div>
       </div>
 
