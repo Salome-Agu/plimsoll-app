@@ -416,6 +416,28 @@ export class PlimsollContracts extends ContractClient {
   }
 
   /**
+   * Returns the reporter's share of total reserve coverage for the given asset
+   * as a fraction in [0, 1], or null when there are no reserves on record.
+   *
+   * The share is computed from the latest reserve report amounts across every
+   * tier returned by `get_reports`. A reporter that has not posted any report
+   * on the asset returns 0.
+   */
+  async getReporterContributionPct(reporter: string, sac: string): Promise<number | null> {
+    const reports = await this.getReports(sac);
+    if (reports.length === 0) return null;
+    let total = 0n;
+    let mine = 0n;
+    for (const r of reports) {
+      total += r.amount;
+      if (r.reporter === reporter) mine += r.amount;
+    }
+    if (total === 0n) return null;
+    // Use integer arithmetic; keep four decimal places of precision.
+    return Number((mine * 10_000n) / total) / 10_000;
+  }
+
+  /**
    * Dry-run `is_covered` through Soroban simulation without signing or
    * submitting a transaction. Returns the boolean the contract would return,
    * or throws {@link ContractCallError} when the contract rejects the call

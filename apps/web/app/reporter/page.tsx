@@ -10,6 +10,7 @@ import { indexer, loadReporterAssets, loadReporters, type ReporterAssets } from 
 import { isReporterRole } from "@/lib/reporters";
 import { paginate, reporterFromSearch } from "@/lib/reporter-profile";
 import { DecayChart, type DecayPoint } from "@/components/DecayChart";
+import { AnchorDisplay } from "@/components/AnchorDisplay";
 
 export default function ReporterPage() {
   return (
@@ -119,6 +120,7 @@ function ReporterProfile({ address }: { address: string }) {
           View on Stellar Expert
         </a>
       </p>
+      <AnchorDisplay name={entry?.name} />
       {entry === null && !noIndexer ? (
         <p className="notice notice-info mt">
           This address is not an active entry in the reporter registry on {config.networkName}. It

@@ -291,7 +291,8 @@ export default function ReportersPage() {
       <p className="sub" style={{ maxWidth: 680 }}>
         Reserve figures carry the weight of whoever signed them. These are the auditors,
         transcribers and supply posters registered on {config.networkName}, their stake, report and
-        dispute history, and when each was last updated.
+        dispute history, and when each was last updated.{" "}
+        <Link href="/reporters/diversity/">Diversity leaderboard →</Link>
       </p>
 
       {noIndexer ? (
